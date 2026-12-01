@@ -2,8 +2,11 @@ package com.ticket.domain.seat.controller;
 
 import com.ticket.domain.seat.entity.Seat;
 import com.ticket.domain.seat.service.SeatService;
+import com.ticket.global.exception.ErrorCode;
+import com.ticket.global.exception.ErrorResponse;
 import com.ticket.global.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +19,12 @@ import java.util.List;
 public class SeatController {
 
     private final SeatService seatService;
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleSeatConflict() {
+        ErrorCode errorCode = ErrorCode.SEAT_ALREADY_RESERVED;
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(ErrorResponse.of(errorCode));
+    }
 
     // 특정 일정의 좌석 목록 조회
     @GetMapping("/schedule/{scheduleId}")

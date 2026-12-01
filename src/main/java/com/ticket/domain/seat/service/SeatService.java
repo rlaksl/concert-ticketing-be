@@ -8,14 +8,17 @@ import com.ticket.domain.seat.repository.SeatRepository;
 import com.ticket.global.exception.CustomException;
 import com.ticket.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.OptimisticLockingFailureException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SeatService {
@@ -52,17 +55,9 @@ public class SeatService {
             throw new CustomException(ErrorCode.SEAT_ALREADY_RESERVED);
         }
 
-        try {
-            seat.reserve(userId);
-            Seat savedSeat = seatRepository.save(seat);
-
-            // WebSocket 브로드캐스트 추가
-            broadcastSeatUpdate(savedSeat, "RESERVE");
-
-            return savedSeat;
-        } catch (OptimisticLockingFailureException e) {
-            throw new CustomException(ErrorCode.SEAT_ALREADY_RESERVED);
-        }
+        seat.reserve(userId);
+        broadcastSeatUpdateAfterCommit(seat, "RESERVE");
+        return seat;
     }
 
     // 결제 완료
@@ -83,7 +78,7 @@ public class SeatService {
         queueService.exitQueue(scheduleId, userId);
 
         // WebSocket 브로드캐스트 추가
-        broadcastSeatUpdate(seat, "CONFIRM");
+        broadcastSeatUpdateAfterCommit(seat, "CONFIRM");
     }
 
     // 예약 취소
@@ -100,20 +95,25 @@ public class SeatService {
         seat.cancelReservation();
 
         // WebSocket 브로드캐스트 추가
-        broadcastSeatUpdate(seat, "CANCEL");
+        broadcastSeatUpdateAfterCommit(seat, "CANCEL");
     }
 
     // WebSocket 브로드캐스트 메서드
-    private void broadcastSeatUpdate(Seat seat, String action) {
-        SeatMessage message = SeatMessage.of(
-                seat.getId(),
-                seat.getSchedule().getId(),
-                seat.getStatus(),
-                action
-        );
-        messagingTemplate.convertAndSend(
-                "/topic/seats/" + seat.getSchedule().getId(),
-                message
-        );
+    private void broadcastSeatUpdateAfterCommit(Seat seat, String action) {
+        Long scheduleId = seat.getSchedule().getId();
+        String destination = "/topic/seats/" + scheduleId;
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                SeatMessage message = new SeatMessage(
+                        seat.getId(), scheduleId, seat.getStatus(), action, seat.getVersion()
+                );
+                try {
+                    messagingTemplate.convertAndSend(destination, message);
+                } catch (RuntimeException e) {
+                    log.warn("좌석 상태 알림 발행 실패: seatId={}, action={}", seat.getId(), action, e);
+                }
+            }
+        });
     }
 }

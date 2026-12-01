@@ -2,6 +2,7 @@ let selectedSeat = null;  // 현재 선택된 좌석
 let otherSelectedSeats = new Set(); // 다른 사용자가 선택 중인 좌석 ID
 let currentScheduleId = null; // 현재 일정 ID
 let entryToken = null;
+const latestSeatStates = new Map();
 
 // 웹소켓 연결
 let stompClient = null;
@@ -29,34 +30,39 @@ function handleSeatUpdate(seatMessage) {
     const seatElement = document.querySelector(`[data-id="${seatMessage.seatId}"]`);
     if (!seatElement) return;
 
-    // 내가 선택한 좌석이면 무시
-    if (seatElement.classList.contains('selected')) return;
-
     switch (seatMessage.action) {
         case 'SELECT':
             // 다른 사용자가 선택 중 - 외관은 그대로, 추적만
-            otherSelectedSeats.add(seatMessage.seatId);
+            if (seatElement !== selectedSeat) otherSelectedSeats.add(Number(seatMessage.seatId));
             break;
         case 'DESELECT':
             // 다른 사용자가 선택 해제
-            otherSelectedSeats.delete(seatMessage.seatId);
+            otherSelectedSeats.delete(Number(seatMessage.seatId));
             break;
         case 'RESERVE':
         case 'CONFIRM':
-            // 예약/결제 완료 - sold 처리
-            otherSelectedSeats.delete(seatMessage.seatId);
-            seatElement.classList.remove('available', 'temporary', 'sold');
-            seatElement.classList.add('sold');
-            seatElement.textContent = '';
-            break;
         case 'CANCEL':
-            // 취소 - 다시 available
-            otherSelectedSeats.delete(seatMessage.seatId);
-            seatElement.classList.remove('available', 'temporary', 'sold');
-            seatElement.classList.add('available');
-            seatElement.textContent = seatElement.dataset.seatNo;
+            applyCommittedSeatUpdate(seatElement, seatMessage);
             break;
     }
+}
+
+function applyCommittedSeatUpdate(seatElement, { seatId, status, version }) {
+    if (!Number.isSafeInteger(version) || version <= Number(seatElement.dataset.version)) return;
+    if (!['AVAILABLE', 'TEMPORARY', 'SOLD'].includes(status)) return;
+
+    latestSeatStates.set(Number(seatId), { status, version });
+    otherSelectedSeats.delete(Number(seatId));
+    if (seatElement === selectedSeat) {
+        selectedSeat = null;
+        document.getElementById('selectionInfo').style.display = 'none';
+        document.getElementById('reserveBtn').onclick = null;
+    }
+    seatElement.dataset.version = String(version);
+    seatElement.dataset.status = status;
+    seatElement.classList.remove('available', 'temporary', 'sold', 'selected');
+    seatElement.classList.add(status.toLowerCase());
+    seatElement.textContent = status === 'AVAILABLE' ? seatElement.dataset.seatNo : '';
 }
 
 // WebSocket으로 선택 상태 전송
@@ -196,7 +202,10 @@ async function loadSeats() {
 function renderSeats(seats) {
     const container = document.getElementById('seatContainer');
 
-    container.innerHTML = seats.map(seat => {
+    container.innerHTML = seats.map(snapshot => {
+        const latest = latestSeatStates.get(Number(snapshot.id));
+        const seat = latest && latest.version > snapshot.version ? { ...snapshot, ...latest } : snapshot;
+        latestSeatStates.set(Number(seat.id), { version: seat.version, status: seat.status });
         const statusClass = seat.status.toLowerCase();
         // SOLD와 TEMPORARY 모두 빈칸으로 표시
         const displayText = (seat.status === 'SOLD' || seat.status === 'TEMPORARY') ? '' : seat.seatNo;
@@ -207,6 +216,7 @@ function renderSeats(seats) {
                  data-seat-no="${seat.seatNo}"
                  data-price="${seat.price}"
                  data-status="${seat.status}"
+                 data-version="${seat.version}"
                  onclick="handleSeatClick(this)">
                 ${displayText}
             </div>
