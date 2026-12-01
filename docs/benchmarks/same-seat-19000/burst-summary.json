@@ -1,0 +1,16 @@
+{
+    "distinctUsers": 19000,
+    "connectedBeforeRelease": 19000,
+    "gateReleased": true,
+    "requestsStarted": 19000,
+    "requestStartWindowMs": 2878.403362,
+    "requestsWritten": 19000,
+    "requestWriteWindowMs": 2865.677245,
+    "peakPendingHttpResponses": 18935,
+    "httpResponses": 19000,
+    "responseCodes": {
+        "200": 1,
+        "409": 18999
+    },
+    "lastHttpResponseAfterGateMs": 226689.599193
+}
