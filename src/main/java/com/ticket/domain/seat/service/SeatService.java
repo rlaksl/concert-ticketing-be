@@ -100,16 +100,14 @@ public class SeatService {
 
     // WebSocket 브로드캐스트 메서드
     private void broadcastSeatUpdateAfterCommit(Seat seat, String action) {
-        SeatMessage message = SeatMessage.of(
-                seat.getId(),
-                seat.getSchedule().getId(),
-                seat.getStatus(),
-                action
-        );
-        String destination = "/topic/seats/" + seat.getSchedule().getId();
+        Long scheduleId = seat.getSchedule().getId();
+        String destination = "/topic/seats/" + scheduleId;
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
+                SeatMessage message = new SeatMessage(
+                        seat.getId(), scheduleId, seat.getStatus(), action, seat.getVersion()
+                );
                 try {
                     messagingTemplate.convertAndSend(destination, message);
                 } catch (RuntimeException e) {

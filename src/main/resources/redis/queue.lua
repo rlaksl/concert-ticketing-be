@@ -4,6 +4,14 @@ local capacity, ttl, proposedToken = tonumber(ARGV[4]), tonumber(ARGV[5]), ARGV[
 local time = redis.call('TIME')
 local now = tonumber(time[1]) * 1000 + tonumber(time[2]) / 1000
 
+if operation == 'validate' then
+    local expiry = tonumber(redis.call('ZSCORE', active, userId))
+    if expiry and expiry > now and redis.call('GET', tokenKey) == proposedToken then
+        return {'VALID'}
+    end
+    return {'INVALID'}
+end
+
 local function status()
     local expiry = tonumber(redis.call('ZSCORE', active, userId))
     if expiry and expiry > now then

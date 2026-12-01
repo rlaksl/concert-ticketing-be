@@ -40,7 +40,7 @@ public class QueueController {
     @PostMapping("/exit")
     public ResponseEntity<String> exitQueue(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody QueueEnterRequest request) {
+            @Valid @RequestBody QueueEnterRequest request) {
 
         queueService.exitQueue(request.scheduleId(), userDetails.getId());
         return ResponseEntity.ok("대기열에서 이탈하였습니다.");

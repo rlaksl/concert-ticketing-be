@@ -39,8 +39,7 @@ public class QueueService {
     }
 
     public boolean validateEntryToken(Long scheduleId, Long userId, String token) {
-        String savedToken = redisTemplate.opsForValue().get(getTokenKey(scheduleId, userId));
-        return token != null && token.equals(savedToken);
+        return token != null && "VALID".equals(runQueueScript("validate", scheduleId, userId, token).get(0));
     }
 
     @Scheduled(fixedDelayString = "${queue.scheduler-interval-ms}")
@@ -59,6 +58,10 @@ public class QueueService {
     }
 
     private List<?> runQueueScript(String operation, Long scheduleId, Long userId) {
+        return runQueueScript(operation, scheduleId, userId, UUID.randomUUID().toString());
+    }
+
+    private List<?> runQueueScript(String operation, Long scheduleId, Long userId, String token) {
         List<String> keys = List.of(
                 "queue:waiting:" + scheduleId,
                 "queue:active:" + scheduleId,
@@ -69,7 +72,7 @@ public class QueueService {
                 QUEUE_SCRIPT, keys, operation, scheduleId.toString(), userId.toString(),
                 Long.toString(queueProperties.getMaxActiveUsers()),
                 Long.toString(queueProperties.getEntryTokenTtlSeconds() * 1000L),
-                UUID.randomUUID().toString()
+                token
         );
         if (result == null || result.isEmpty()) {
             throw new IllegalStateException("Redis returned no reservation queue state");
