@@ -63,8 +63,24 @@ public class Concert {
   private List<ConcertSchedule> schedules = new ArrayList<>();
 
   @Builder
-  public Concert(String title, String artist) {
+  public Concert(String title, String artist, String genre, String source,
+                  String externalId, String venue, LocalDate startDate, LocalDate endDate) {
     this.title = title;
     this.artist = artist;
+    this.genre = genre;
+    this.source = source;
+    this.externalId = externalId;
+    this.venue = venue;
+    this.startDate = startDate;
+    this.endDate = endDate;
+  }
+
+  public void updateExternalInfo(String title, String genre, String venue,
+                                  LocalDate startDate, LocalDate endDate) {
+    this.title = title;
+    this.genre = genre;
+    this.venue = venue;
+    this.startDate = startDate;
+    this.endDate = endDate;
   }
 }
