@@ -57,9 +57,16 @@ body {
     margin-bottom: 10px;
 }
 
-.concert-info .artist {
+.concert-info .artist,
+.concert-info .venue,
+.concert-info .period,
+.concert-info .genre {
     color: #666;
     font-size: 1.1rem;
+}
+
+.concert-info p + p {
+    margin-top: 4px;
 }
 
 /* 일정 목록 */
