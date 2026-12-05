@@ -8,12 +8,14 @@ import com.ticket.domain.seat.entity.Seat;
 import com.ticket.domain.seat.repository.SeatRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "sample.data.enabled", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
   private final ConcertRepository concertRepository;
   private final ConcertScheduleRepository scheduleRepository;
