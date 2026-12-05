@@ -10,8 +10,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 public class ConcertTicketingBeApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ConcertTicketingBeApplication.class, args);
-	}
+  public static void main(String[] args) {
+    SpringApplication.run(ConcertTicketingBeApplication.class, args);
+  }
 
 }

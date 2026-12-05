@@ -10,10 +10,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SeatMessage {
 
-    private Long seatId;
-    private Long scheduleId;
-    private SeatStatus status;
-    private String action;  // "SELECT", "RESERVE", "CANCEL"
-    private Long version;
+  private Long seatId;
+  private Long scheduleId;
+  private SeatStatus status;
+  private String action;  // "SELECT", "RESERVE", "CANCEL"
+  private Long version;
 
 }

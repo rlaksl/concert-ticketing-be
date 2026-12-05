@@ -12,11 +12,11 @@ import org.springframework.stereotype.Controller;
 @RequiredArgsConstructor
 public class QueueWebSocketController {
 
-    private final SimpMessagingTemplate messagingTemplate;
+  private final SimpMessagingTemplate messagingTemplate;
 
-    // 클라이언트가 대기열 구독 시작 알림 (선택적)
-    @MessageMapping("/queue/subscribe/{scheduleId}")
-    public void subscribeQueue(@DestinationVariable Long scheduleId) {
-        log.info("대기열 구독 시작: scheduleId={}", scheduleId);
-    }
+  // 클라이언트가 대기열 구독 시작 알림 (선택적)
+  @MessageMapping("/queue/subscribe/{scheduleId}")
+  public void subscribeQueue(@DestinationVariable Long scheduleId) {
+    log.info("대기열 구독 시작: scheduleId={}", scheduleId);
+  }
 }

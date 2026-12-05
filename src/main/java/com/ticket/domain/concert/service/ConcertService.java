@@ -15,16 +15,16 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class ConcertService {
 
-    private final ConcertRepository concertRepository;
+  private final ConcertRepository concertRepository;
 
-    // 공연 전체 조회
-    public List<Concert> getAllConcerts() {
-        return concertRepository.findAll();
-    }
+  // 공연 전체 조회
+  public List<Concert> getAllConcerts() {
+    return concertRepository.findAll();
+  }
 
-    // 공연 단건 조회
-    public Concert getConcert(Long concertId) {
-        return concertRepository.findById(concertId)
-                .orElseThrow(() -> new CustomException(ErrorCode.CONCERT_NOT_FOUND));
-    }
+  // 공연 단건 조회
+  public Concert getConcert(Long concertId) {
+    return concertRepository.findById(concertId)
+        .orElseThrow(() -> new CustomException(ErrorCode.CONCERT_NOT_FOUND));
+  }
 }

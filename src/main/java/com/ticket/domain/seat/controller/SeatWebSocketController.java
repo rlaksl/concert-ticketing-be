@@ -11,18 +11,18 @@ import org.springframework.stereotype.Controller;
 @RequiredArgsConstructor
 public class SeatWebSocketController {
 
-    private final SimpMessagingTemplate messagingTemplate;
+  private final SimpMessagingTemplate messagingTemplate;
 
-    // 클라이언트가 /app/seats/select 로 메시지 보내면 실행
-    @MessageMapping("/seats/select")
-    public void selectSeat(@Payload SeatMessage message) {
-        if (!"SELECT".equals(message.getAction()) && !"DESELECT".equals(message.getAction())) {
-            return;
-        }
-        // 해당 일정을 구독 중인 모든 클라이언트에게 브로드캐스트
-        messagingTemplate.convertAndSend(
-                "/topic/seats/" + message.getScheduleId(),
-                message
-        );
+  // 클라이언트가 /app/seats/select 로 메시지 보내면 실행
+  @MessageMapping("/seats/select")
+  public void selectSeat(@Payload SeatMessage message) {
+    if (!"SELECT".equals(message.getAction()) && !"DESELECT".equals(message.getAction())) {
+      return;
     }
+    // 해당 일정을 구독 중인 모든 클라이언트에게 브로드캐스트
+    messagingTemplate.convertAndSend(
+        "/topic/seats/" + message.getScheduleId(),
+        message
+    );
+  }
 }

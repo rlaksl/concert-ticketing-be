@@ -24,39 +24,39 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class SeatNotificationTest {
-    @Test
-    void reservationNotificationUsesTheVersionAfterCommit() {
-        SeatRepository seats = mock(SeatRepository.class);
-        SimpMessagingTemplate messages = mock(SimpMessagingTemplate.class);
-        QueueService queue = mock(QueueService.class);
-        SeatService service = new SeatService(seats, messages, queue);
+  @Test
+  void reservationNotificationUsesTheVersionAfterCommit() {
+    SeatRepository seats = mock(SeatRepository.class);
+    SimpMessagingTemplate messages = mock(SimpMessagingTemplate.class);
+    QueueService queue = mock(QueueService.class);
+    SeatService service = new SeatService(seats, messages, queue);
 
-        ConcertSchedule schedule = ConcertSchedule.builder()
-                .bookingAvailableAt(LocalDateTime.now().minusDays(1))
-                .build();
-        ReflectionTestUtils.setField(schedule, "id", 1L);
-        Seat seat = Seat.builder().schedule(schedule).seatNo(1).price(1000).build();
-        ReflectionTestUtils.setField(seat, "id", 2L);
-        ReflectionTestUtils.setField(seat, "version", 3L);
-        when(seats.findById(2L)).thenReturn(Optional.of(seat));
-        when(queue.validateEntryToken(1L, 4L, "token")).thenReturn(true);
+    ConcertSchedule schedule = ConcertSchedule.builder()
+        .bookingAvailableAt(LocalDateTime.now().minusDays(1))
+        .build();
+    ReflectionTestUtils.setField(schedule, "id", 1L);
+    Seat seat = Seat.builder().schedule(schedule).seatNo(1).price(1000).build();
+    ReflectionTestUtils.setField(seat, "id", 2L);
+    ReflectionTestUtils.setField(seat, "version", 3L);
+    when(seats.findById(2L)).thenReturn(Optional.of(seat));
+    when(queue.validateEntryToken(1L, 4L, "token")).thenReturn(true);
 
-        TransactionSynchronizationManager.initSynchronization();
-        try {
-            service.reserveSeat(2L, 4L, "token");
-            verifyNoInteractions(messages);
+    TransactionSynchronizationManager.initSynchronization();
+    try {
+      service.reserveSeat(2L, 4L, "token");
+      verifyNoInteractions(messages);
 
-            // JPA increments the version when the update is flushed for commit.
-            ReflectionTestUtils.setField(seat, "version", 4L);
-            TransactionSynchronizationManager.getSynchronizations()
-                    .forEach(TransactionSynchronization::afterCommit);
+      // JPA increments the version when the update is flushed for commit.
+      ReflectionTestUtils.setField(seat, "version", 4L);
+      TransactionSynchronizationManager.getSynchronizations()
+          .forEach(TransactionSynchronization::afterCommit);
 
-            ArgumentCaptor<SeatMessage> notification = ArgumentCaptor.forClass(SeatMessage.class);
-            verify(messages).convertAndSend(eq("/topic/seats/1"), notification.capture());
-            assertThat(notification.getValue().getVersion()).isEqualTo(4L);
-            assertThat(notification.getValue().getStatus()).isEqualTo(SeatStatus.TEMPORARY);
-        } finally {
-            TransactionSynchronizationManager.clearSynchronization();
-        }
+      ArgumentCaptor<SeatMessage> notification = ArgumentCaptor.forClass(SeatMessage.class);
+      verify(messages).convertAndSend(eq("/topic/seats/1"), notification.capture());
+      assertThat(notification.getValue().getVersion()).isEqualTo(4L);
+      assertThat(notification.getValue().getStatus()).isEqualTo(SeatStatus.TEMPORARY);
+    } finally {
+      TransactionSynchronizationManager.clearSynchronization();
     }
+  }
 }
