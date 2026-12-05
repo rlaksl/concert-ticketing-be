@@ -75,6 +75,12 @@ body {
     font-size: 1.4rem;
 }
 
+.trial-notice {
+    margin: -12px 0 20px;
+    color: #888;
+    font-size: 0.9rem;
+}
+
 .schedule-list {
     display: flex;
     flex-direction: column;
