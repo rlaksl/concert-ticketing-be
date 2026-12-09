@@ -1,5 +1,6 @@
 package com.ticket.domain.concert.controller;
 
+import com.ticket.domain.concert.dto.BookingLinkResponse;
 import com.ticket.domain.concert.entity.Concert;
 import com.ticket.domain.concert.entity.ConcertSchedule;
 import com.ticket.domain.concert.service.ConcertScheduleService;
@@ -34,5 +35,11 @@ public class ConcertController {
   @GetMapping("/{concertId}/schedules")
   public ResponseEntity<List<ConcertSchedule>> getSchedules(@PathVariable Long concertId) {
     return ResponseEntity.ok(scheduleService.getSchedulesByConcert(concertId));
+  }
+
+  // 공연의 공식 예매처 목록 조회
+  @GetMapping("/{concertId}/booking-links")
+  public ResponseEntity<List<BookingLinkResponse>> getBookingLinks(@PathVariable Long concertId) {
+    return ResponseEntity.ok(concertService.getBookingLinks(concertId));
   }
 }

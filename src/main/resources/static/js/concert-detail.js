@@ -26,6 +26,7 @@ async function loadConcertDetail() {
     const concert = await concertRes.json();
 
     renderConcertInfo(concert);
+    loadBookingLinks(concertId);
 
     // 일정 목록 로드
     const scheduleRes = await fetch(`/api/concerts/${concertId}/schedules`);
@@ -170,4 +171,41 @@ function formatPeriod(startDate, endDate) {
     return `${startDate} ~ ${endDate}`;
   }
   return startDate || endDate || '';
+}
+
+// 공식 예매처 로드 (실패해도 공연 정보와 체험 회차는 그대로 보여 준다)
+async function loadBookingLinks(concertId) {
+  try {
+    const response = await fetch(`/api/concerts/${concertId}/booking-links`);
+    if (!response.ok) throw new Error('예매처를 불러오지 못했습니다.');
+    const links = await response.json();
+    renderBookingLinks(links);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// 예매처가 있을 때만 영역을 보여 준다 (외부 데이터는 textContent로만 넣는다)
+function renderBookingLinks(links) {
+  const webLinks = links.filter(link => isWebUrl(link.url));
+  if (webLinks.length === 0) return;
+
+  const list = document.getElementById('bookingLinkList');
+  list.replaceChildren(...webLinks.map(createBookingLink));
+  document.getElementById('bookingLinks').hidden = false;
+}
+
+function createBookingLink(link) {
+  const anchor = document.createElement('a');
+  anchor.className = 'btn-official';
+  anchor.href = link.url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  anchor.textContent = `${link.name} 바로가기`;
+  return anchor;
+}
+
+// 서버에서도 거르지만, href에 javascript: 등이 들어가지 않도록 화면에서 한 번 더 확인한다
+function isWebUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//i.test(url);
 }
