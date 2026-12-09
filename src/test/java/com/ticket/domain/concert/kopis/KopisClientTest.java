@@ -24,4 +24,17 @@ class KopisClientTest {
         .isInstanceOf(KopisApiException.class)
         .hasMessageNotContaining("TEST-SECRET-KEY");
   }
+
+  @Test
+  @DisplayName("상세 요청이 실패해도 예외에 서비스키가 남지 않는다")
+  void fetchPerformanceDetailXml_hidesServiceKeyOnFailure() {
+    KopisProperties properties = new KopisProperties();
+    properties.setBaseUrl("http://localhost:1");
+    properties.setServiceKey("TEST-SECRET-KEY");
+    KopisClient client = new KopisClient(RestClient.builder(), properties);
+
+    assertThatThrownBy(() -> client.fetchPerformanceDetailXml("PF308259"))
+        .isInstanceOf(KopisApiException.class)
+        .hasMessageNotContaining("TEST-SECRET-KEY");
+  }
 }

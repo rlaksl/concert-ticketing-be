@@ -38,4 +38,18 @@ public class KopisClient {
       throw new KopisApiException("KOPIS 요청에 실패했습니다.", e);
     }
   }
+
+  public String fetchPerformanceDetailXml(String externalId) {
+    try {
+      byte[] body = restClient.get()
+          .uri(uriBuilder -> uriBuilder.path("/pblprfr/{externalId}")
+              .queryParam("service", properties.getServiceKey())
+              .build(externalId))
+          .retrieve()
+          .body(byte[].class);
+      return new String(body, StandardCharsets.UTF_8);
+    } catch (RestClientException e) {
+      throw new KopisApiException("KOPIS 상세 요청에 실패했습니다.", e);
+    }
+  }
 }

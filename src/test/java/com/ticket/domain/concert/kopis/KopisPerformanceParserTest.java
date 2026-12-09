@@ -50,4 +50,36 @@ class KopisPerformanceParserTest {
         .hasMessageContaining("02")
         .hasMessageContaining("SERVICE KEY IS NOT REGISTERED ERROR");
   }
+
+  @Test
+  @DisplayName("상세 XML에서 웹 주소인 예매처만 읽는다")
+  void parseBookingLinks_readsWebLinksOnly() {
+    String xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <dbs><db><mt20id>PF308259</mt20id><relates>
+          <relate><relatenm>네이버N예약</relatenm><relateurl>https://booking.naver.com/a</relateurl></relate>
+          <relate><relatenm>놀유니버스</relatenm><relateurl>http://ticket.interpark.com/b</relateurl></relate>
+          <relate><relatenm>주소 없음</relatenm></relate>
+          <relate><relatenm>위험한 주소</relatenm><relateurl>javascript:alert(1)</relateurl></relate>
+        </relates></db></dbs>
+        """;
+
+    List<KopisBookingLink> result = parser.parseBookingLinks(xml);
+
+    assertThat(result).containsExactly(
+        new KopisBookingLink("네이버N예약", "https://booking.naver.com/a"),
+        new KopisBookingLink("놀유니버스", "http://ticket.interpark.com/b")
+    );
+  }
+
+  @Test
+  @DisplayName("예매처가 없으면 빈 목록을 돌려준다")
+  void parseBookingLinks_returnsEmptyWhenNoRelates() {
+    String xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <dbs><db><mt20id>PF308250</mt20id></db></dbs>
+        """;
+
+    assertThat(parser.parseBookingLinks(xml)).isEmpty();
+  }
 }

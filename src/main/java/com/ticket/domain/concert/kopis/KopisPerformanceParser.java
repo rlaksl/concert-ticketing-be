@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Component
 public class KopisPerformanceParser {
@@ -46,6 +47,40 @@ public class KopisPerformanceParser {
       ));
     }
     return performances;
+  }
+
+  public List<KopisBookingLink> parseBookingLinks(String xml) {
+    Document document = parse(xml);
+    throwIfError(document.getDocumentElement());
+
+    NodeList relates = document.getElementsByTagName("relate");
+    List<KopisBookingLink> links = new ArrayList<>();
+    for (int i = 0; i < relates.getLength(); i++) {
+      Element relate = (Element) relates.item(i);
+      String name = text(relate, "relatenm");
+      String url = text(relate, "relateurl");
+      if (name != null && isWebUrl(url)) {
+        links.add(new KopisBookingLink(name, url));
+      }
+    }
+    return links;
+  }
+
+  // 화면에서 href로 쓰이므로 javascript: 등 다른 스킴은 저장하지 않는다
+  private boolean isWebUrl(String url) {
+    if (url == null) {
+      return false;
+    }
+    String lower = url.toLowerCase(Locale.ROOT);
+    return lower.startsWith("https://") || lower.startsWith("http://");
+  }
+
+  private void throwIfError(Element root) {
+    String returnCode = text(root, "returncode");
+    if (returnCode != null) {
+      throw new KopisApiException(
+          "KOPIS 오류 응답: returncode=" + returnCode + ", errmsg=" + text(root, "errmsg"));
+    }
   }
 
   private Document parse(String xml) {

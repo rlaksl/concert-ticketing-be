@@ -1,6 +1,7 @@
 package com.ticket.domain.concert.kopis;
 
 import com.ticket.domain.concert.entity.Concert;
+import com.ticket.domain.concert.repository.ConcertRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -23,6 +24,7 @@ public class KopisImportRunner implements ApplicationRunner {
   private final KopisClient kopisClient;
   private final KopisPerformanceParser parser;
   private final KopisConcertImportService importService;
+  private final ConcertRepository concertRepository;
 
   @Override
   public void run(ApplicationArguments args) {
@@ -42,5 +44,21 @@ public class KopisImportRunner implements ApplicationRunner {
       log.info("KOPIS 공연 저장: externalId={}, id={}", performance.externalId(), concert.getId());
     }
     log.info("KOPIS 공연 수집 완료: {}건", performances.size());
+
+    for (Concert concert : concertRepository.findBySource(KopisConcertImportService.SOURCE)) {
+      importBookingLinks(concert);
+    }
+  }
+
+  private void importBookingLinks(Concert concert) {
+    try {
+      String xml = kopisClient.fetchPerformanceDetailXml(concert.getExternalId());
+      List<KopisBookingLink> links = parser.parseBookingLinks(xml);
+      importService.replaceBookingLinks(concert, links);
+      log.info("KOPIS 예매처 저장: externalId={}, {}건", concert.getExternalId(), links.size());
+    } catch (RuntimeException e) {
+      log.warn("KOPIS 예매처 수집 실패, 기존 예매처 유지: externalId={} - {} - {}",
+          concert.getExternalId(), e.getClass().getSimpleName(), e.getMessage());
+    }
   }
 }

@@ -1,6 +1,8 @@
 package com.ticket.domain.concert.kopis;
 
 import com.ticket.domain.concert.entity.Concert;
+import com.ticket.domain.concert.entity.ConcertBookingLink;
+import com.ticket.domain.concert.repository.ConcertBookingLinkRepository;
 import com.ticket.domain.concert.repository.ConcertRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Import;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,6 +28,9 @@ class KopisConcertImportServiceTest {
 
   @Autowired
   private TestEntityManager entityManager;
+
+  @Autowired
+  private ConcertBookingLinkRepository bookingLinkRepository;
 
   @Test
   @DisplayName("처음 받은 공연은 KOPIS 출처로 새로 저장한다")
@@ -53,6 +59,23 @@ class KopisConcertImportServiceTest {
     assertThat(concertRepository.count()).isEqualTo(countAfterFirst);
     assertThat(updated.getTitle()).isEqualTo("바뀐 제목");
     assertThat(updated.getVenue()).isEqualTo("공연장B");
+  }
+
+  @Test
+  @DisplayName("예매처를 다시 받으면 기존 목록을 새 목록으로 교체한다")
+  void replaceBookingLinks_replacesExistingLinks() {
+    Concert concert = importService.upsert(performance("PF000001", "제목", "공연장A"));
+    importService.replaceBookingLinks(concert, List.of(
+        new KopisBookingLink("예매처A", "https://a.example"),
+        new KopisBookingLink("예매처B", "https://b.example")));
+
+    importService.replaceBookingLinks(concert, List.of(
+        new KopisBookingLink("예매처C", "https://c.example")));
+    entityManager.flush();
+    entityManager.clear();
+
+    List<ConcertBookingLink> links = bookingLinkRepository.findByConcertId(concert.getId());
+    assertThat(links).extracting(ConcertBookingLink::getName).containsExactly("예매처C");
   }
 
   private KopisPerformance performance(String externalId, String title, String venue) {
