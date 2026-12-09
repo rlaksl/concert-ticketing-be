@@ -57,15 +57,57 @@ body {
     margin-bottom: 10px;
 }
 
-.concert-info .artist {
+.concert-info .artist,
+.concert-info .venue,
+.concert-info .period,
+.concert-info .genre {
     color: #666;
     font-size: 1.1rem;
+}
+
+.concert-info p + p {
+    margin-top: 4px;
+}
+
+/* 공식 예매처 */
+.booking-links {
+    margin-bottom: 40px;
+}
+
+.booking-notice {
+    margin: -12px 0 20px;
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.booking-link-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.booking-link-list .btn-official {
+    padding: 10px 20px;
+    background-color: #fff;
+    border: 1px solid #333;
+    color: #333;
+    font-weight: 500;
+}
+
+.booking-link-list .btn-official:hover {
+    background-color: #f0f0f0;
 }
 
 /* 일정 목록 */
 .main-content h2 {
     margin-bottom: 20px;
     font-size: 1.4rem;
+}
+
+.trial-notice {
+    margin: -12px 0 20px;
+    color: #888;
+    font-size: 0.9rem;
 }
 
 .schedule-list {

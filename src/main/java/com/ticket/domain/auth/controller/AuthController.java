@@ -16,23 +16,23 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthService authService;
+  private final AuthService authService;
 
-    // 로그인 API
-    @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
-        TokenResponse response = authService.login(request);
-        return ResponseEntity.ok(response);
-    }
+  // 로그인 API
+  @PostMapping("/login")
+  public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+    TokenResponse response = authService.login(request);
+    return ResponseEntity.ok(response);
+  }
 
-    // 로그아웃 API
-    @PostMapping("/logout")
-    public ResponseEntity<String> logout(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        if (userDetails == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("인증이 필요합니다.");
-        }
-        authService.logout(userDetails.getId());
-        return ResponseEntity.ok("로그아웃 되었습니다.");
+  // 로그아웃 API
+  @PostMapping("/logout")
+  public ResponseEntity<String> logout(@AuthenticationPrincipal CustomUserDetails userDetails) {
+    if (userDetails == null) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+          .body("인증이 필요합니다.");
     }
+    authService.logout(userDetails.getId());
+    return ResponseEntity.ok("로그아웃 되었습니다.");
+  }
 }

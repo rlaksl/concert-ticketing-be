@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ConcertScheduleController {
 
-    private final ConcertScheduleService scheduleService;
+  private final ConcertScheduleService scheduleService;
 
-    // 일정 조회 (공연 정보 + 다른 일정 포함)
-    @GetMapping("/{scheduleId}")
-    public ResponseEntity<ScheduleDetailResponse> getScheduleDetail(@PathVariable Long scheduleId) {
-        return ResponseEntity.ok(scheduleService.getScheduleDetail(scheduleId));
-    }
+  // 일정 조회 (공연 정보 + 다른 일정 포함)
+  @GetMapping("/{scheduleId}")
+  public ResponseEntity<ScheduleDetailResponse> getScheduleDetail(@PathVariable Long scheduleId) {
+    return ResponseEntity.ok(scheduleService.getScheduleDetail(scheduleId));
+  }
 }

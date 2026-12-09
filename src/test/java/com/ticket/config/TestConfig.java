@@ -9,13 +9,13 @@ import org.springframework.data.redis.core.RedisTemplate;
 @TestConfiguration
 public class TestConfig {
 
-    @Bean
-    public RedisConnectionFactory redisConnectionFactory() {
-        return Mockito.mock(RedisConnectionFactory.class);
-    }
+  @Bean
+  public RedisConnectionFactory redisConnectionFactory() {
+    return Mockito.mock(RedisConnectionFactory.class);
+  }
 
-    @Bean
-    public RedisTemplate<String, String> redisTemplate() {
-        return Mockito.mock(RedisTemplate.class);
-    }
+  @Bean
+  public RedisTemplate<String, String> redisTemplate() {
+    return Mockito.mock(RedisTemplate.class);
+  }
 }
